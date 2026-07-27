@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% block title %}Inicio — PortalIng{% endblock %}
+{% block breadcrumb %}<span style="color:var(--txt2);font-size:.85rem;">PortalIng / <strong style="color:var(--txt)">Inicio</strong></span>{% endblock %}
+ 
+{% block content %}
+<div class="dash-layout">
+ 
+  <!-- ══════════════════════════════
+       LEFT / CENTER COLUMN
+  ══════════════════════════════ -->
+  <div class="dash-center">
+ 
+    <!-- ── HERO BANNER ── -->
+    <div class="hero">
+      <div class="hero-bg-glow"></div>
+      <div class="hero-inner">
+        <p class="hero-eyebrow">Portal Centralizado de Ingeniería</p>
+        <h1 class="hero-title">Bienvenido, {{ current_user.nombre.split()[0] }}! 👋</h1>
+        <p class="hero-body">
+          Tienes <strong>{{ total_apps }}</strong> aplicaciones registradas y
+          <strong>{{ total_accesos }}</strong> accesos totales en tu portal.
+        </p>
+        <div class="hero-btns">
+          <a href="{{ url_for('apps.new_app') }}" class="btn-accent-solid">
+            <i data-feather="plus"></i> Agregar app
+          </a>
+          <a href="{{ url_for('apps.list_apps') }}" class="btn-ghost-solid">
+            Ver todas <i data-feather="arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      <div class="hero-deco" aria-hidden="true">
+        <div class="deco-c deco-c1"></div>
+        <div class="deco-c deco-c2"></div>
+        <div class="deco-c deco-c3"></div>
+        <div class="deco-icon"><i data-feather="cpu"></i></div>
+      </div>
+    </div>
+ 
+    <!-- ── ACTION CARDS ROW (estilo Twitch) ── -->
+    <div class="act-row">
+ 
+      <!-- Última app usada -->
+      <div class="act-card act-card--purple">
+        {% if last_app %}
+        <div class="act-icon" style="background:{{ last_app.color }}22;color:{{ last_app.color }}">
+          <i data-feather="{{ last_app.icono }}"></i>
+        </div>
+        <span class="act-eyebrow">Última app usada</span>
+        <div class="act-title">{{ last_app.nombre }}</div>
+        {% if current_user.is_admin %}
+        <div class="act-owner">
+          <i data-feather="user" style="width:12px;height:12px"></i>
+          {{ last_app.owner.nombre }}
+        </div>
+        {% endif %}
+        {% set desc = last_app.descripcion or '' %}
+        <p class="act-desc">{{ (desc[:70] ~ '…') if desc|length > 70 else (desc if desc else 'Sin descripción') }}</p>
+        <span class="act-meta">
+          <i data-feather="clock"></i>
+          {{ last_access.strftime('%d %b, %H:%M') if last_access else '—' }}
+        </span>
+        <a href="{{ url_for('apps.open_app', app_id=last_app.id) }}" target="_blank" class="act-btn">
+          Abrir <i data-feather="external-link"></i>
+        </a>
+        {% else %}
+        <div class="act-icon" style="background:rgba(108,99,255,.18);color:#6C63FF">
+          <i data-feather="package"></i>
+        </div>
+        <span class="act-eyebrow">Comienza ahora</span>
+        <div class="act-title">Sin actividad aún</div>
+        <p class="act-desc">Agrega tu primera herramienta de ingeniería al portal.</p>
+        <a href="{{ url_for('apps.new_app') }}" class="act-btn">
+          Agregar <i data-feather="plus"></i>
+        </a>
+        {% endif %}
+      </div>
+ 
+      <!-- Actividad / progreso -->
+      <div class="act-card act-card--teal">
+        <div class="act-icon" style="background:rgba(0,212,170,.18);color:#00D4AA">
+          <i data-feather="trending-up"></i>
+        </div>
+        <span class="act-eyebrow">Tu actividad</span>
+        <div class="act-title">¡Sigue así!</div>
+        {% set pct = [((total_apps / 10) * 100)|int, 100]|min %}
+        <div class="prog-track"><div class="prog-fill" style="width:{{ pct }}%;background:#00D4AA"></div></div>
+        <p class="act-desc">{{ pct }}% hacia tu meta de 10 aplicaciones organizadas.</p>
+        <a href="{{ url_for('stats.stats') }}" class="act-btn">
+          Stats <i data-feather="bar-chart-2"></i>
+        </a>
+      </div>
+ 
+      <!-- Favoritas -->
+      <div class="act-card act-card--red">
+        <div class="act-icon" style="background:rgba(255,107,107,.18);color:#FF6B6B">
+          <i data-feather="zap"></i>
+        </div>
+        <span class="act-eyebrow">Acceso rápido</span>
+        <div class="act-title">{{ total_favs }} Favorita{{ 's' if total_favs != 1 else '' }}</div>
+        <p class="act-desc">
+          {{ total_favs }} app{{ 's' if total_favs != 1 else '' }}
+          marcada{{ 's' if total_favs != 1 else '' }} como favorita{{ 's' if total_favs != 1 else '' }}.
+        </p>
+        <a href="{{ url_for('apps.favorites') }}" class="act-btn">
+          Ver <i data-feather="star"></i>
+        </a>
+      </div>
+ 
+    </div><!-- /act-row -->
+ 
+    <!-- ── SPOTLIGHT / ACCESO RÁPIDO ── -->
+    <div class="dash-sec">
+      <div class="dash-sec-head">
+        <h2 class="dash-sec-title">
+          <i data-feather="grid"></i> Acceso Rápido
+        </h2>
+        <a href="{{ url_for('apps.list_apps') }}" class="dash-sec-more">Ver todas →</a>
+      </div>
+ 
+      
+      {% if quick_apps %}
+      <div class="spotlight-grid">
+        {% for app in quick_apps %}
+        <a href="{{ url_for('apps.open_app', app_id=app.id) }}" target="_blank" class="spot-card">
+          <div class="spot-icon" style="background:{{ app.color }}22;color:{{ app.color }}">
+            <i data-feather="{{ app.icono }}"></i>
+          </div>
+          
+        <span class="spot-name">{{ app.nombre }}</span>
+        {% if current_user.is_admin %}
+        <div class="spot-owner">
+          <i data-feather="user"></i>
+          {{ app.owner.nombre }}
+        </div>
+        {% endif %}
+        
+      <span class="spot-url">
+        {{ app.url | replace('https://','') | replace('http://','') | truncate(28, true, '…') if app.url else 'Sin URL' }}
+      </span>
+    <span class="spot-cat">{{ app.categoria }}</span>
+
+    {% set es_favorito = app.favorites.filter_by(user_id=current_user.id).first() %}
+    {% if app.id in favorite_ids %}
+    <span class="spot-star" title="Favorita">⭐</span>
+    {% endif %}
+  </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-hint">
+        <i data-feather="inbox"></i>
+        <p>No hay apps aún. <a href="{{ url_for('apps.new_app') }}">Agrega la primera</a></p>
+      </div>
+      {% endif %}
+    </div>
+ 
+    <!-- ── RECIENTES ── -->
+    {% if recent_apps %}
+    <div class="dash-sec">
+      <div class="dash-sec-head">
+        <h2 class="dash-sec-title"><i data-feather="clock"></i> Recientes</h2>
+        <a href="{{ url_for('apps.recent') }}" class="dash-sec-more">Ver más →</a>
+      </div>
+      <div class="rec-list">
+        {% for app in recent_apps %}
+        <div class="rec-row">
+          <div class="rec-ico" style="background:{{ app.color }}22;color:{{ app.color }}">
+            <i data-feather="{{ app.icono }}"></i>
+          </div>
+          <div class="rec-meta">
+            <span class="rec-name">{{ app.nombre }}</span>
+            <span class="rec-cat">{{ app.categoria }}</span>
+          </div>
+          <!-- URL visible -->
+          <span class="rec-url">
+            {{ app.url | replace('https://','') | replace('http://','') | truncate(30, true, '…') if app.url else '' }}
+          </span>
+          <span class="rec-badge" style="background:{{ app.color }}18;color:{{ app.color }}">
+            {{ app.total_accesos }} acceso{{ 's' if app.total_accesos != 1 else '' }}
+          </span>
+          <a href="{{ url_for('apps.open_app', app_id=app.id) }}" target="_blank" class="rec-open">
+            <i data-feather="external-link"></i>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+ 
+  </div><!-- /dash-center -->
+ 
+  <!-- ══════════════════════════════
+       RIGHT PANEL
+  ══════════════════════════════ -->
+  <aside class="dash-right">
+ 
+    <!-- Header -->
+    <div class="dr-top">
+      <span class="dr-title">Resumen</span>
+      <span class="dr-sub">Esta semana</span>
+    </div>
+ 
+    <!-- Stat pills -->
+    <div class="dr-stats">
+      <div class="dr-stat">
+        <span class="dr-dot" style="background:#6C63FF"></span>
+        <span class="dr-lbl">Apps registradas</span>
+        <span class="dr-val">{{ total_apps }}</span>
+      </div>
+      <div class="dr-stat">
+        <span class="dr-dot" style="background:#FFD700"></span>
+        <span class="dr-lbl">Favoritas</span>
+        <span class="dr-val">{{ total_favs }}</span>
+      </div>
+      <div class="dr-stat">
+        <span class="dr-dot" style="background:#00D4AA"></span>
+        <span class="dr-lbl">Categorías</span>
+        <span class="dr-val">{{ total_cats }}</span>
+      </div>
+      <div class="dr-stat">
+        <span class="dr-dot" style="background:#FF6B6B"></span>
+        <span class="dr-lbl">Accesos totales</span>
+        <span class="dr-val">{{ total_accesos }}</span>
+      </div>
+    </div>
+ 
+    <div class="dr-divider"></div>
+ 
+    <!-- Weekly chart -->
+    <div class="dr-chart-block">
+      <p class="dr-chart-lbl">Actividad (7 días)</p>
+      <canvas id="miniWeekly" height="100"></canvas>
+    </div>
+ 
+    <div class="dr-divider"></div>
+ 
+    <!-- Category doughnut -->
+    <div class="dr-block">
+      <p class="dr-block-title">Por categoría</p>
+      <canvas id="miniCats" height="140"></canvas>
+    </div>
+ 
+    <div class="dr-divider"></div>
+ 
+    <!-- Quick links -->
+    <div class="dr-block">
+      <p class="dr-block-title">Acciones rápidas</p>
+      <div class="dr-quick">
+        <a href="{{ url_for('apps.new_app') }}" class="dr-q-link">
+          <i data-feather="plus-circle"></i> Nueva aplicación
+        </a>
+        <a href="{{ url_for('stats.stats') }}" class="dr-q-link">
+          <i data-feather="bar-chart-2"></i> Ver estadísticas
+        </a>
+        <a href="{{ url_for('stats.history') }}" class="dr-q-link">
+          <i data-feather="list"></i> Historial completo
+        </a>
+        <a href="{{ url_for('profile.profile') }}" class="dr-q-link">
+          <i data-feather="user"></i> Editar perfil
+        </a>
+      </div>
+    </div>
+ 
+  </aside>
+ 
+</div><!-- /dash-layout -->
+{% endblock %}
+ 
+{% block extra_js %}
+<script>
+const _font = { family: 'Inter', size: 11 };
+ 
+async function loadWeekly() {
+  const ctx = document.getElementById('miniWeekly');
+  if (!ctx || typeof Chart === 'undefined') return;
+  try {
+    const r = await fetch('/api/stats/weekly');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d?.labels) return;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: d.labels,
+        datasets: [{ data: d.data, backgroundColor: '#6C63FF', borderRadius: 4, borderSkipped: false }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw} accesos` } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#555', font: _font } },
+          y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#555', font: _font, stepSize: 1 }, border: { display: false } }
+        }
+      }
+    });
+  } catch(e) { console.error('Weekly:', e); }
+}
+ 
+async function loadCats() {
+  const ctx = document.getElementById('miniCats');
+  if (!ctx || typeof Chart === 'undefined') return;
+  try {
+    const r = await fetch('/api/stats/categories');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!Array.isArray(d) || !d.length) return;
+    const pal = ['#6C63FF','#00D4AA','#FF6B6B','#FFD700','#45B7D1','#DDA0DD','#96CEB4','#F7DC6F'];
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: d.map(x => x.categoria),
+        datasets: [{ data: d.map(x => x.total), backgroundColor: pal, borderWidth: 0, hoverOffset: 4 }]
+      },
+      options: {
+        responsive: true, cutout: '65%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#888', font: _font, padding: 8, boxWidth: 10 } } }
+      }
+    });
+  } catch(e) { console.error('Cats:', e); }
+}
+ 
+loadWeekly();
+loadCats();
+</script>
+{% endblock %}

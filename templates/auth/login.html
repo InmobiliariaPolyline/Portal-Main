@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión — PortalIng{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+
+  <div class="auth-logo-icon">
+      <img src="{{ url_for('static', filename='img/polyline logo.png') }}"
+           alt="Polyline SAC">
+  </div>
+
+  <h1>Polyline SAC</h1>
+
+  <div class="auth-company">
+      Portal de Aplicaciones
+  </div>
+
+  <p>Accede a las herramientas internas de la organización</p>
+
+</div>
+
+    <div class="auth-form">
+      <h2>Iniciar sesión</h2>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+        <div class="auth-alert auth-alert--{{ cat }}" id="authAlert">
+          <span>{{ msg }}</span>
+        </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <div class="input-icon">
+            <i data-feather="mail"></i>
+            <input type="email" name="correo" class="form-control"
+                   placeholder="tu@correo.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-icon">
+            <i data-feather="lock"></i>
+            <input type="password" name="password" class="form-control"
+                   placeholder="••••••••" required autocomplete="current-password">
+          </div>
+        </div>
+        <div class="form-check-group">
+          <label class="form-check">
+            <input type="checkbox" name="remember"> Recordarme
+          </label>
+        </div>
+        <button type="submit" class="btn btn-accent w-100 justify-content-center">
+          <i data-feather="log-in"></i> Entrar
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        ¿No tienes cuenta? <a href="{{ url_for('auth.register') }}">Regístrate gratis</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.auth-alert').forEach(el => {
+  // Progress bar countdown
+  const bar = el.querySelector('.auth-alert-bar');
+  if(bar) bar.style.transition = 'width 10s linear';
+  setTimeout(() => { if(bar) bar.style.width = '0%'; }, 50);
+  // Fade out after 10s
+  setTimeout(() => {
+    el.style.transition = 'opacity .5s';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 500);
+  }, 5000);
+});
+</script>
+{% endblock %}
